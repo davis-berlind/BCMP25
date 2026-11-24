@@ -7,6 +7,7 @@ library(ecp)
 library(mich)
 
 source("../simulations/simulation_functions.R")
+Rcpp::sourceCpp("../simulations/simulation_functions.cpp")
 
 # read in well log data
 well_log <- read.csv("./facies_data.csv")
@@ -54,14 +55,14 @@ well_pivot2<- well[-1, ] %>%
 
 # fit MICH ####
 fit <- mich(
-  well[,-c(1,2)], L_auto = TRUE, tol = 1e-5,
+  well[,-c(1,2)], L_auto = TRUE, tol = 1e-6,
   restart = FALSE, verbose = TRUE,
   prior = "var.weighted", log_omega = -7, null_prob = 1e-7,
   standardize = TRUE
 )
 
 fit_reverse <- mich(
-  well[,-c(1,2)], L_auto = TRUE, tol = 1e-5,
+  well[,-c(1,2)], L_auto = TRUE, tol = 1e-6,
   restart = FALSE, verbose = TRUE,
   prior = "var.weighted", log_omega = -7, null_prob = 1e-7,
   standardize = TRUE, reverse = TRUE
@@ -75,6 +76,7 @@ sets <- mich_sets(fit$pi_bar, alpha = 0.99, detect = TRUE)$sets
 abs(length(true_cp) - length(est_cp))
 fnsle(c(1,true_cp,T), c(1,est_cp,T))
 fpsle(c(1,true_cp,T), c(1,est_cp,T))
+hausdorff(c(1,true_cp,T), c(1,est_cp,T))
 
 sum(apply(abs(outer(unlist(sets), true_cp, `-`)), 1, min) < 1)
 sum(apply(abs(outer(unlist(sets), true_cp, `-`)), 1, min) <= 1)
@@ -120,13 +122,16 @@ well_pivot %>%
 dev.off()
 
 # fit inspect ####
-inspect_fit <- inspect(t(as.matrix(well[,-c(1,2,8)])))
+set.seed(1)
+thresh = compute.threshold(T,ncol(well))
+inspect_fit <- inspect(t(as.matrix(well[,-c(1,2,8)])), threshold = thresh)
 est_cp = inspect_fit$changepoints[,1] + 1
 est_cp = est_cp[-c(1,length(est_cp))]
 
 abs(length(true_cp) - length(est_cp))
 fnsle(c(1,true_cp,T), c(1,est_cp,T))
 fpsle(c(1,true_cp,T), c(1,est_cp,T))
+hausdorff(c(1,true_cp,T), c(1,est_cp,T))
 
 sum(apply(abs(outer(est_cp, true_cp, `-`)), 2, min) < 1)
 sum(apply(abs(outer(est_cp, true_cp, `-`)), 2, min) <= 1)
@@ -177,6 +182,8 @@ est_cp = l2_fit$time_stamps + 1
 abs(length(true_cp) - length(est_cp))
 fnsle(c(1,true_cp,T), c(1,est_cp,T))
 fpsle(c(1,true_cp,T), c(1,est_cp,T))
+hausdorff(c(1,true_cp,T), c(1,est_cp,T))
+
 sum(apply(abs(outer(est_cp, true_cp, `-`)), 2, min) < 1)
 sum(apply(abs(outer(est_cp, true_cp, `-`)), 2, min) <= 1)
 
@@ -227,6 +234,8 @@ est_cp <- ecp_fit$estimates[-c(1, length(ecp_fit$estimates))]
 abs(length(true_cp) - length(est_cp))
 fnsle(c(1,true_cp,T), c(1,est_cp,T))
 fpsle(c(1,true_cp,T), c(1,est_cp,T))
+hausdorff(c(1,true_cp,T), c(1,est_cp,T))
+
 sum(apply(abs(outer(est_cp, true_cp, `-`)), 2, min) < 1)
 sum(apply(abs(outer(est_cp, true_cp, `-`)), 2, min) <= 1)
 
