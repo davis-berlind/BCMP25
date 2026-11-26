@@ -50,7 +50,7 @@ names(result) <- cols
 
 # check if file exists
 file_name <- paste0(
-  "./results/result","_C_",C,"_rho_",rho,"_adapt_",adapt,"_j_",jobid,".csv"
+  "./results/result_C_",C,"_rho_",rho,"_adapt_",adapt,"_j_",jobid,".csv"
 )
 if (file.exists(file_name)) result <- read.csv(file_name)
 start <- nrow(result)

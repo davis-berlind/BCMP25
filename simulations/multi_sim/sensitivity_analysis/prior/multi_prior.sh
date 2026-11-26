@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --job-name=gibbs_sim
+#SBATCH --job-name=multi_prior
 #SBATCH --chdir=.
 #SBATCH --output=joblog.%A.%a
 #SBATCH --error=joblog.%A.%a

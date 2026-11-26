@@ -33,7 +33,7 @@ tol <- 1e-7
 prior = Sys.getenv("PRIOR")
 
 # conditional detection window
-window <- ceil(min(sqrt(T) / 2, 15))
+window <- ceiling(min(sqrt(T) / 2, 15))
 
 # initialize results matrix
 cols <- c(

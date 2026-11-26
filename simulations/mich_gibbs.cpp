@@ -154,6 +154,18 @@ List mich_gibbs_cpp(
       }
     }
 
+    for (int l1 = 0; l1 < L; l1++) {
+      for (int l2 = l1 + 1; l1 < L; l1++) {
+        if (tau[l1] == tau[l2]) {
+          tau[l2] = T; 
+          for (int i = 0; i < d; i++) {
+            QTb(i, l1) += QTb(i, l2);
+            QTb(i, l2) = 0.0; 
+          }
+        }
+      }
+    }
+
     // std::vector<int> ord(L);
     // std::iota(ord.begin(), ord.end(), 0);
     //
