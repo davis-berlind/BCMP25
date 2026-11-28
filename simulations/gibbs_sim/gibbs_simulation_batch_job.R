@@ -1,4 +1,5 @@
 library(transport)
+library(coda)
 source("../simulation_functions.R")
 Rcpp::sourceCpp("../simulation_functions.cpp")
 source("../mu_sample.R")
@@ -42,7 +43,7 @@ cols <- c(
   "C", "L", "d", "p", "rho", "adapt",
   "w1_tau", "w2_mu", "mcpd", "mcpd_p", "mcpd_q",
   "time_vb", "hausdorff_vb", "fpsle_vb", "fnsle_vb",
-  "time_gibbs", "hausdorff_gibbs", "fpsle_gibbs", "fnsle_gibbs"
+  "time_gibbs", "hausdorff_gibbs", "fpsle_gibbs", "fnsle_gibbs", "ESS"
 )
 result <- matrix(ncol = length(cols), nrow = 0)
 result <- data.frame(result)
@@ -123,11 +124,14 @@ for (j in 1:nrow(settings)) {
   mcpd <- sqrt(sum((marginals_gibbs - marginals_vb)^2))
   mcpd_p <- sqrt(sum((marginals_gibbs - marginals_prior)^2))
   mcpd_q <- sqrt(sum((marginals_vb - marginals_prior)^2))
+  
+  ess_gibbs <- mean(apply(fit_gibbs$tau, 2, effectiveSize))
 
   result[j,] <- c(
     C, L, d, p, rho, adapt, w1_tau, w2_mu, mcpd, mcpd_p, mcpd_q,
     time_vb, hausdorff(cp, cp_vb), fnsle(cp, cp_vb), fpsle(cp, cp_vb),
-    time_gibbs, hausdorff(cp, cp_gibbs), fnsle(cp, cp_gibbs), fpsle(cp, cp_gibbs)
+    time_gibbs, hausdorff(cp, cp_gibbs), fnsle(cp, cp_gibbs), fpsle(cp, cp_gibbs),
+    ess_gibbs
   )
 
   write.csv(result, file_name, row.names = FALSE)
