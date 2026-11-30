@@ -16,15 +16,15 @@ set.seed(jobid)
 
 # simulation parameters
 T <- 250
-min_space <- 15
+min_space <- 20
 settings <- expand.grid(
   L = c(2, 5, 10),
-  d = c(5, 10),
+  d = c(5, 25),
   p = c(1)
 )
-C <- as.numeric(Sys.getenv("C"))
-rho <- as.numeric(Sys.getenv("RHO"))
-adapt <- as.logical(Sys.getenv("ADAPT"))
+C <- 25
+rho <- 0
+adapt <- FALSE
 
 # MICH parameters
 tol <- 1e-10
