@@ -19,10 +19,9 @@ T <- 250
 min_space <- 20
 settings <- expand.grid(
   L = c(2, 5, 10),
-  d = c(5, 25),
+  d = c(5, 10),
   p = c(1)
 )
-C <- 25
 rho <- 0
 adapt <- FALSE
 
@@ -51,7 +50,7 @@ names(result) <- cols
 
 # check if file exists
 file_name <- paste0(
-  "./results/result_C_",C,"_rho_",rho,"_adapt_",adapt,"_j_",jobid,".csv"
+  "./results/result_j_",jobid,".csv"
 )
 if (file.exists(file_name)) result <- read.csv(file_name)
 start <- nrow(result)
@@ -60,7 +59,8 @@ for (j in 1:nrow(settings)) {
   print(j)
   # extract settings
   d <- settings$d[j]; L <- settings$L[j]; p <- settings$p[j];
-
+  C <- L * 10 / 2
+  
   # generate data
   cp_data <- multi_simulation(T, L, d, p, rho, C, min_space, adapt)
   cp <- c(1, cp_data$changepoints, T+1)
